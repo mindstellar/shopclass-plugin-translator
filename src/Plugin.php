@@ -39,6 +39,32 @@ final class Plugin
         return self::$dir = rtrim($dir, '/') . '/';
     }
 
+    /** Where the templates made by the plugin are kept. */
+    public static function templatesDir(): string
+    {
+        return self::customDir() . 'templates/';
+    }
+
+    /**
+     * Makes core's templates again when core's version changed, or always with $force; see CoreTemplates::refresh().
+     *
+     * @return array<string, int>|null
+     */
+    public static function refreshCoreTemplates(bool $force = false, ?string $abs = null, ?string $dir = null): ?array
+    {
+        $counts = CoreTemplates::refresh(
+            $abs ?? (defined('ABS_PATH') ? (string) ABS_PATH : ''),
+            $dir ?? self::templatesDir(),
+            defined('OSCLASS_VERSION') ? (string) OSCLASS_VERSION : '',
+            $force
+        );
+        if ($counts !== null) {
+            self::forgetStatus();
+        }
+
+        return $counts;
+    }
+
     /** The store the admin screen uses; tests build CustomStore with their own afterWrite instead. */
     public static function store(): CustomStore
     {

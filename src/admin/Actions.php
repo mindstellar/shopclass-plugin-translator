@@ -20,7 +20,7 @@ use Params;
 use Throwable;
 
 /**
- * The Translator screen's save, reset, keep, check, upload, undo, remove all, template and download actions. Each one ends in a
+ * The Translator screen's save, reset, keep, check, upload, undo, remove all, template, rebuild and download actions. Each one ends in a
  * redirect back to the list, or in the file for a download.
  */
 final class Actions
@@ -265,6 +265,22 @@ final class Actions
             osc_add_flash_error_message(osc_esc_html(__('No texts for this source were found in its files.', 'translator')), 'admin');
         } else {
             osc_add_flash_ok_message(osc_esc_html(sprintf(_n('Template made with %d text.', 'Template made with %d texts.', $n, 'translator'), $n)), 'admin');
+        }
+        osc_redirect_to(Screen::url($state));
+    }
+
+    /** Makes core's lists again from its files; null paths use the site's. */
+    public static function rebuild(array $state, ?string $abs = null, ?string $dir = null): void
+    {
+        try {
+            $counts = Plugin::refreshCoreTemplates(true, $abs, $dir);
+        } catch (Throwable $e) {
+            $counts = null;
+        }
+        if ($counts === null) {
+            osc_add_flash_error_message(osc_esc_html(__('Could not rebuild the lists. The lists in oc-content/languages/ are used.', 'translator')), 'admin');
+        } else {
+            osc_add_flash_ok_message(osc_esc_html(sprintf(__('Lists rebuilt: %1$d core texts and %2$d core messages.', 'translator'), $counts['core'], $counts['messages'])), 'admin');
         }
         osc_redirect_to(Screen::url($state));
     }

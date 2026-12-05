@@ -77,4 +77,48 @@ $big = tmpdir();
 file_put_contents($big . '/big.php', "<?php echo __('Big', 'tplfix');\n" . str_repeat('// pad' . "\n", (int) (TemplateBuilder::MAX_FILE_BYTES / 7) + 10));
 pin('a file over the size cap is skipped', [], TemplateBuilder::files($big));
 
+harness_section('buildCore');
+$coreFixture = realpath(__DIR__ . '/fixtures/core');
+$coreOut     = tmpdir() . '/templates';
+$counts      = TemplateBuilder::buildCore($coreFixture, $coreOut);
+$texts = static function (string $file): array {
+    $out = [];
+    foreach (Translations::fromPoFile($file) as $entry) {
+        $out[] = ($entry->getContext() !== '' ? $entry->getContext() . '|' : '') . $entry->getOriginal();
+    }
+    sort($out);
+
+    return $out;
+};
+pin('core gets __, _e, _n and joined texts', ['%d file', 'Core text', 'Joined text'], $texts($coreOut . '/core.pot'));
+pin('messages gets _m, _mn, _mx and the messages domain', ['%d listing', 'Add a price.', 'Publish', 'Sent to messages', 'verb|Post'], $texts($coreOut . '/messages.pot'));
+pin('the counts are returned', ['core' => 3, 'messages' => 5], $counts);
+$back = Translations::fromPoFile($coreOut . '/messages.pot');
+pin('_mn keeps the plural', '%d listings', $back->find('', '%d listing') ? $back->find('', '%d listing')->getPlural() : null);
+pin('references start at the core folder', [['oc-includes/hBilling.php', '2']], array_values($back->find('', 'Publish') ? $back->find('', 'Publish')->getReferences() : []));
+check('a missing core folder throws', (static function () use ($coreOut): bool {
+    try {
+        TemplateBuilder::buildCore(tmpdir(), $coreOut . '-none');
+    } catch (RuntimeException $e) {
+        return !is_dir($coreOut . '-none');
+    }
+
+    return false;
+})());
+
+// The real core tree, when the checkout has one: one pass must stay fast and match core's own lists closely.
+$real = rtrim((string) (getenv('SHOPCLASS_CORE') ?: dirname(__DIR__) . '/../shopclass'), '/');
+if (is_dir($real . '/oc-includes') && is_file($real . '/oc-content/languages/messages.pot')) {
+    $started = microtime(true);
+    $realOut = tmpdir();
+    $counts  = TemplateBuilder::buildCore($real, $realOut);
+    $took    = microtime(true) - $started;
+    echo sprintf("  core tree: %.2fs, %d core, %d messages\n", $took, $counts['core'], $counts['messages']);
+    check('the core tree builds in under 10 seconds', $took < 10, (string) $took);
+    foreach (['core', 'messages'] as $domain) {
+        $shipped = count(Translations::fromPoFile($real . '/oc-content/languages/' . $domain . '.pot'));
+        check($domain . ' has about as many texts as core ships', abs($counts[$domain] - $shipped) <= max(20, (int) ($shipped * 0.05)), $counts[$domain] . ' vs ' . $shipped);
+    }
+}
+
 exit(harness_result());

@@ -22,7 +22,7 @@ use SplFileInfo;
 
 /**
  * Makes a .pot for a theme or plugin that ships none, from the texts its PHP files pass to
- * core's translation functions with its own domain.
+ * core's translation functions with its own domain. It also makes core's own core.pot and messages.pot.
  */
 final class TemplateBuilder
 {
@@ -31,13 +31,20 @@ final class TemplateBuilder
     public const MAX_TOTAL_BYTES = 20971520;
     public const SKIP_DIRS = ['vendor', 'node_modules', 'tests', '.git'];
 
-    /** Core's translation functions: [text arg, plural arg or null, context arg or null, domain arg]. */
+    /** The core folders core's own .pot files are made from. */
+    public const CORE_DIRS = ['oc-includes', 'oc-admin'];
+    public const CORE_DOMAINS = ['core', 'messages'];
+
+    /** Core's translation functions: [text arg, plural arg or null, context arg or null, domain arg or null for messages]. */
     private const FUNCTIONS = [
         '__'  => [0, null, null, 1],
         '_e'  => [0, null, null, 1],
         '_n'  => [0, 1, null, 3],
         '_x'  => [0, null, 1, 2],
         '_ex' => [0, null, 1, 2],
+        '_m'  => [0, null, null, null],
+        '_mn' => [0, 1, null, null],
+        '_mx' => [0, null, 1, null],
     ];
 
     /** Writes the template to $target and returns how many texts it has; nothing is written when it has none. */
@@ -51,6 +58,52 @@ final class TemplateBuilder
         if ($n === 0) {
             return 0;
         }
+        self::write($t, $target);
+
+        return $n;
+    }
+
+    /**
+     * Writes core.pot and messages.pot made from core's files under $abs into $dir, in one pass.
+     *
+     * @return array<string, int> the count of texts per domain
+     */
+    public static function buildCore(string $abs, string $dir): array
+    {
+        $root = $abs === '' ? false : realpath($abs);
+        if ($root === false || $dir === '') {
+            throw new RuntimeException('No core folder or no place to write the templates');
+        }
+        $all = [];
+        foreach (self::CORE_DOMAINS as $domain) {
+            $all[$domain] = new Translations();
+            $all[$domain]->setHeader('Project-Id-Version', 'Shopclass');
+            $all[$domain]->setPluralForms(2, '(n != 1)');
+        }
+        foreach (self::CORE_DIRS as $sub) {
+            if (!is_dir($root . '/' . $sub)) {
+                throw new RuntimeException('Core folder ' . $sub . ' is missing');
+            }
+            foreach (self::files($root . '/' . $sub) as $rel) {
+                self::collect((string) file_get_contents($root . '/' . $sub . '/' . $rel), $sub . '/' . $rel, $all);
+            }
+        }
+        $counts = [];
+        foreach ($all as $domain => $t) {
+            if (count($t) === 0) {
+                throw new RuntimeException('No ' . $domain . ' texts found in ' . $root);
+            }
+            $counts[$domain] = count($t);
+        }
+        foreach ($all as $domain => $t) {
+            self::write($t, rtrim($dir, '/') . '/' . $domain . '.pot');
+        }
+
+        return $counts;
+    }
+
+    private static function write(Translations $t, string $target): void
+    {
         $dir = dirname($target);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
             throw new RuntimeException('Could not write ' . $dir);
@@ -58,8 +111,6 @@ final class TemplateBuilder
         if (!FileSystem::writeAtomic($target, Po::toString($t), 0644)) {
             throw new RuntimeException('Could not write ' . $target);
         }
-
-        return $n;
     }
 
     public static function scan(string $folder, string $domain): Translations
@@ -117,6 +168,12 @@ final class TemplateBuilder
 
     public static function scanCode(string $code, string $file, string $domain, Translations $t): void
     {
+        self::collect($code, $file, [$domain => $t]);
+    }
+
+    /** @param array<string, Translations> $into the templates to fill, by domain */
+    private static function collect(string $code, string $file, array $into): void
+    {
         $tokens = @token_get_all($code);
         $count  = count($tokens);
         $prev   = null;
@@ -140,10 +197,15 @@ final class TemplateBuilder
             }
             $args = self::args($tokens, $open + 1);
             [$textAt, $pluralAt, $contextAt, $domainAt] = self::FUNCTIONS[$name];
-            $callDomain = array_key_exists($domainAt, $args) ? self::literal($args[$domainAt]) : 'core';
-            if ($callDomain !== $domain) {
+            if ($domainAt === null) {
+                $callDomain = 'messages';
+            } else {
+                $callDomain = array_key_exists($domainAt, $args) ? self::literal($args[$domainAt]) : 'core';
+            }
+            if ($callDomain === null || !isset($into[$callDomain])) {
                 continue;
             }
+            $t = $into[$callDomain];
             $text    = self::literal($args[$textAt] ?? []);
             $plural  = $pluralAt === null ? '' : self::literal($args[$pluralAt] ?? []);
             $context = $contextAt === null ? '' : self::literal($args[$contextAt] ?? []);
@@ -228,13 +290,25 @@ final class TemplateBuilder
         return $args;
     }
 
-    /** The text of an argument that is one plain string literal, else null. */
+    /** The text of an argument made only of plain string literals, joined with `.`, else null. */
     private static function literal(array $arg): ?string
     {
-        if (count($arg) !== 1 || !is_array($arg[0]) || $arg[0][0] !== T_CONSTANT_ENCAPSED_STRING) {
+        if (count($arg) % 2 === 0) {
             return null;
         }
+        $text = '';
+        foreach ($arg as $i => $tok) {
+            if ($i % 2 === 1) {
+                if ($tok !== '.') {
+                    return null;
+                }
+            } elseif (!is_array($tok) || $tok[0] !== T_CONSTANT_ENCAPSED_STRING) {
+                return null;
+            } else {
+                $text .= PhpCode::convertString($tok[1]);
+            }
+        }
 
-        return PhpCode::convertString($arg[0][1]);
+        return $text;
     }
 }

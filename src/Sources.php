@@ -27,6 +27,7 @@ final class Sources
     private string $themeSlug;
     private string $parentSlug;
     private string $templatesDir;
+    private string $coreVersion;
     private array $enabledPlugins;
     /** @var callable|null */
     private $pluginLabel;
@@ -38,7 +39,8 @@ final class Sources
     /**
      * The label callables take a slug and return the display name, or empty to use the slug.
      * $parentSlug is the parent of a child theme, or empty. With $templatesDir set, a theme or plugin
-     * that ships no template is listed too, so one can be made from its files.
+     * that ships no template is listed too, so one can be made from its files. With $coreVersion set, core's
+     * lists come from the templates made for that version when there are some.
      */
     public function __construct(
         string $translationsPath,
@@ -49,7 +51,8 @@ final class Sources
         ?callable $pluginLabel = null,
         ?callable $themeLabel = null,
         string $parentSlug = '',
-        string $templatesDir = ''
+        string $templatesDir = '',
+        string $coreVersion = ''
     ) {
         $this->translationsPath = $translationsPath;
         $this->themesPath       = $themesPath;
@@ -60,6 +63,7 @@ final class Sources
         $this->themeLabel       = $themeLabel;
         $this->parentSlug       = $parentSlug;
         $this->templatesDir     = $templatesDir === '' ? '' : rtrim($templatesDir, '/') . '/';
+        $this->coreVersion      = $coreVersion;
     }
 
     public static function fromSite(): self
@@ -81,7 +85,8 @@ final class Sources
                 return self::themeTitle(\WebThemes::getInstance()->loadThemeInfo($slug));
             },
             self::parentTheme($theme),
-            Plugin::customDir() . 'templates/'
+            Plugin::templatesDir(),
+            defined('OSCLASS_VERSION') ? (string) OSCLASS_VERSION : ''
         );
     }
 
@@ -159,7 +164,7 @@ final class Sources
                 'core',
                 'core',
                 'Core',
-                self::fileOrNull($this->translationsPath . 'core.pot'),
+                $this->corePot('core'),
                 $this->translationsPath,
                 'core.po'
             ),
@@ -168,7 +173,7 @@ final class Sources
                 'messages',
                 'messages',
                 'Core messages',
-                self::fileOrNull($this->translationsPath . 'messages.pot'),
+                $this->corePot('messages'),
                 $this->translationsPath,
                 'messages.po'
             ),
@@ -259,6 +264,17 @@ final class Sources
     private function templateFile(string $name): string
     {
         return $this->templatesDir !== '' && self::isName($name) ? $this->templatesDir . $name . '.pot' : '';
+    }
+
+    /** The template made for this core version, else the one in oc-content/languages/. */
+    private function corePot(string $domain): ?string
+    {
+        if ($this->templatesDir !== '' && $this->coreVersion !== ''
+            && CoreTemplates::builtFor($this->templatesDir) === $this->coreVersion) {
+            return CoreTemplates::path($this->templatesDir, $domain);
+        }
+
+        return self::fileOrNull($this->translationsPath . $domain . '.pot');
     }
 
     private function label(?callable $reader, string $slug): string

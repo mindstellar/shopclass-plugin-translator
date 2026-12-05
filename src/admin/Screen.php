@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace mindstellar\translator\admin;
 
+use mindstellar\translator\CoreTemplates;
 use mindstellar\translator\CustomStore;
 use mindstellar\translator\Locales;
 use mindstellar\translator\Plugin;
@@ -33,6 +34,8 @@ final class Screen
     private static ?Sources $sources = null;
     private static ?CustomStore $store = null;
     private static ?SyncStatus $status = null;
+    private static ?string $coreRoot = null;
+    private static ?string $coreDir = null;
 
     public static function register(string $pluginFile): void
     {
@@ -60,6 +63,11 @@ final class Screen
         osc_register_script('translator-admin', osc_asset_url_versioned($base . 'admin/translator.js'), ['admin-osc']);
         osc_enqueue_script('translator-admin');
         osc_enqueue_style('translator-admin', osc_asset_url_versioned($base . 'admin/translator.css'));
+        try {
+            Plugin::refreshCoreTemplates(false, self::$coreRoot, self::$coreDir);
+        } catch (Throwable $e) {
+            error_log('translator: could not make the core templates: ' . $e->getMessage());
+        }
         self::handle();
     }
 
@@ -118,6 +126,9 @@ final class Screen
             case 'template':
                 Actions::template($state);
                 break;
+            case 'rebuild':
+                Actions::rebuild($state, self::$coreRoot, self::$coreDir);
+                break;
             default:
                 osc_redirect_to(self::url($state));
         }
@@ -133,6 +144,13 @@ final class Screen
         self::$sources = $sources;
         self::$store   = $store;
         self::$status  = $status;
+    }
+
+    /** Tests point the core templates at a fixture core and their own folder; null uses the site's. */
+    public static function useCore(?string $root, ?string $dir): void
+    {
+        self::$coreRoot = $root;
+        self::$coreDir  = $dir;
     }
 
     /** @return array{locale: string, source: Source, q: string, filter: string, page: int} */
@@ -222,6 +240,7 @@ final class Screen
             'hasBackup'   => $store->hasBackup($locale, $source),
             'template'    => $source->template(),
             'canTemplate' => $source->canMakeTemplate(),
+            'coreBuilt'   => self::coreBuilt($source),
             'urls'        => [
                 'self'     => self::url($state),
                 'download' => self::url($state, [self::ACTION => 'download']),
@@ -323,6 +342,18 @@ final class Screen
         }
 
         return (string) osc_format_date(date('Y-m-d H:i:s', $at), osc_date_format() . ' ' . osc_time_format());
+    }
+
+    /** For a core source, the core version its list was made from, or '' when it comes from oc-content/languages/; else null. */
+    private static function coreBuilt(Source $source): ?string
+    {
+        if (!in_array($source->kind(), ['core', 'messages'], true)) {
+            return null;
+        }
+        $version = defined('OSCLASS_VERSION') ? (string) OSCLASS_VERSION : '';
+        $built   = CoreTemplates::builtFor(self::$coreDir ?? Plugin::templatesDir());
+
+        return $version !== '' && $built === $version ? $built : '';
     }
 
     private static function sources(): Sources

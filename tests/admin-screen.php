@@ -9,9 +9,12 @@ declare(strict_types=1);
 
 require __DIR__ . '/lib/bootstrap.php';
 
+define('OSCLASS_VERSION', '7.1.2');
+
 use mindstellar\translator\admin\Actions;
 use mindstellar\translator\admin\PoUpload;
 use mindstellar\translator\admin\Screen;
+use mindstellar\translator\CoreTemplates;
 use mindstellar\translator\CustomStore;
 use mindstellar\translator\Sources;
 use mindstellar\translator\SyncStatus;
@@ -691,7 +694,7 @@ run(base(), 'GET');
 pin('a GET is left alone', [], flashes('error'));
 preg_match_all('#<form[^>]*method="post"[^>]*action="([^"]*)"#', page(), $fm);
 pin('every post form posts to the route URL', array_fill(0, count($fm[1]), 'ADMIN/index.php?page=plugins&amp;action=renderplugin&amp;route=translator'), $fm[1]);
-check('the check, drawer, upload and remove all forms are there', count($fm[1]) === 4, (string) count($fm[1]));
+check('the check, drawer, upload, core lists and remove all forms are there', count($fm[1]) === 5, (string) count($fm[1]));
 
 harness_section('handle: download');
 pin('the file name keeps only safe characters', 'translator-hi_IN-plugin-a.b.po', Actions::fileName('hi_IN"/', "plugin-a.b;\r\n"));
@@ -1011,6 +1014,85 @@ check('and gets no made template', !is_file($tplDir . 'plugin-alpha.pot'));
 run(base(['source' => '../../evil', 'tr_do' => 'template']));
 pin('an odd source name falls back to core, which has its own', ['This source has its own template.'], flashes('warning'));
 pin('nothing else is written', ['plugin-delta.pot'], array_values(array_diff(scandir($tplDir), ['.', '..'])));
+useStore($site, $store, $dir);
+$GLOBALS['request'] = base();
+
+harness_section('handle: rebuild');
+$coreRoot = realpath(__DIR__ . '/fixtures/core');
+$coreDir  = tmpdir() . '/templates/';
+$coreSources = static fn (): Sources => new Sources(
+    $site . '/oc-content/languages/',
+    $site . '/oc-content/themes/',
+    $site . '/oc-content/plugins/',
+    'demo',
+    ['alpha/index.php'],
+    null,
+    null,
+    '',
+    $coreDir,
+    OSCLASS_VERSION
+);
+Screen::use($coreSources(), $store, new SyncStatus($coreSources(), $store, $dir, ['en_US', 'hi_IN'], static fn (): ?string => null, static function (?string $json): void {
+}));
+Screen::useCore($coreRoot, $coreDir);
+$GLOBALS['request'] = base(['source' => 'messages']);
+$v = Screen::view();
+pin('before a build the core list is the shipped one', '', $v['coreBuilt']);
+$out = page();
+check('the drawer offers to rebuild the lists', preg_match('#id="trIo".*value="rebuild".*Rebuild lists.*id="trDrawer"#s', $out) === 1);
+check('and says where the lists come from', strpos($out, 'From the lists in oc-content/languages/') !== false);
+
+$rebuild = base(['locale' => 'hi_IN', 'source' => 'messages', 'tr_do' => 'rebuild']);
+pin('GET rebuild redirects to the list', 'ADMIN/index.php?page=plugins&action=renderplugin&route=translator&locale=hi_IN&source=messages&iPage=1', run($rebuild, 'GET'));
+check('GET rebuild writes nothing', !is_file($coreDir . 'messages.pot'));
+$GLOBALS['csrfOk'] = false;
+$threw = false;
+try {
+    run($rebuild);
+} catch (RuntimeException $e) {
+    $threw = $e->getMessage() === 'csrf';
+}
+$GLOBALS['csrfOk'] = true;
+check('bad token stops the rebuild', $threw && !is_file($coreDir . 'messages.pot'));
+$GLOBALS['moderator'] = true;
+pin('moderator is sent to the admin home', 'ADMIN/index.php', run($rebuild));
+$GLOBALS['moderator'] = false;
+check('moderator rebuilds nothing', !is_file($coreDir . 'messages.pot'));
+
+pin('rebuild lands back on the list', 'ADMIN/index.php?page=plugins&action=renderplugin&route=translator&locale=hi_IN&source=messages&iPage=1', run($rebuild));
+pin('rebuild says how many texts', ['Lists rebuilt: 3 core texts and 5 core messages.'], flashes('ok'));
+check('the lists are written to the data folder', is_file($coreDir . 'core.pot') && is_file($coreDir . 'messages.pot'));
+Screen::use($coreSources(), $store);
+$GLOBALS['request'] = base(['source' => 'messages', 'q' => 'Publish']);
+$v = Screen::view();
+pin('the view says the list was made for this version', OSCLASS_VERSION, $v['coreBuilt']);
+pin('the messages list now has Publish', 1, $v['listing']['total']);
+check('the drawer says so', strpos(page(), 'Made from the files of Shopclass ' . OSCLASS_VERSION . '.') !== false);
+
+Screen::useCore(tmpdir(), $coreDir);
+run($rebuild);
+pin('a failed rebuild is an error', ['Could not rebuild the lists. The lists in oc-content/languages/ are used.'], flashes('error'));
+$GLOBALS['request'] = base(['source' => 'messages']);
+pin('and the shipped list is used', '', Screen::view()['coreBuilt']);
+$GLOBALS['request'] = base(['source' => 'plugin-alpha']);
+pin('a plugin has no core lists', null, Screen::view()['coreBuilt']);
+check('and no rebuild button', strpos(page(), 'value="rebuild"') === false);
+
+harness_section('boot: core lists');
+Screen::useCore($coreRoot, $coreDir);
+file_put_contents($coreDir . CoreTemplates::STAMP, json_encode(['version' => '7.0.9', 'ok' => true]));
+$GLOBALS['request'] = base();
+Screen::boot();
+pin('boot after a core update makes the lists again', OSCLASS_VERSION, CoreTemplates::builtFor($coreDir));
+touch($coreDir . 'core.pot', 1000000000);
+Screen::boot();
+clearstatcache();
+pin('boot with current lists leaves them', 1000000000, filemtime($coreDir . 'core.pot'));
+unlink($coreDir . CoreTemplates::STAMP);
+$GLOBALS['request'] = ['page' => 'items'];
+Screen::boot();
+check('boot elsewhere builds nothing', !is_file($coreDir . CoreTemplates::STAMP));
+Screen::useCore($coreRoot, $coreDir);
 useStore($site, $store, $dir);
 $GLOBALS['request'] = base();
 

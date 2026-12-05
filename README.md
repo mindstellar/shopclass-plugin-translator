@@ -29,6 +29,8 @@ Saving checks your text. Placeholders such as `%s` and `%1$s` must stay, and so 
 
 A theme or plugin that ships no translation template shows a Make a template button. It reads the texts from its PHP files. Rebuild the template in Import and export after the theme or plugin updates.
 
+The Core and Core messages lists are made from Shopclass's own files, again after each core update. Rebuild lists in Import and export makes them again by hand.
+
 E-mail templates, categories and pages are content. They keep their own screens.
 
 ## Upload and download

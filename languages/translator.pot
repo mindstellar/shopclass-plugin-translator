@@ -20,8 +20,8 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: admin/page.php:265
-#: admin/page.php:269
+#: admin/page.php:278
+#: admin/page.php:282
 msgid "All your changed texts for %s go back to the original. You can undo this once."
 msgstr ""
 
@@ -34,12 +34,12 @@ msgstr ""
 msgid "Back to the original text."
 msgstr ""
 
-#: admin/page.php:272
-#: admin/page.php:320
+#: admin/page.php:285
+#: admin/page.php:333
 msgid "Cancel"
 msgstr ""
 
-#: src/admin/Screen.php:54
+#: src/admin/Screen.php:57
 msgid "Change or translate any text on your site. Pick the language and the source, then click a text to edit it. Your changes are kept when core, themes and plugins update."
 msgstr ""
 
@@ -77,13 +77,17 @@ msgid "Clear search"
 msgstr ""
 
 #: admin/page.php:189
-#: admin/page.php:281
-#: admin/page.php:297
+#: admin/page.php:294
+#: admin/page.php:310
 msgid "Close"
 msgstr ""
 
-#: src/admin/Screen.php:192
+#: src/admin/Screen.php:208
 msgid "Core"
+msgstr ""
+
+#: admin/page.php:264
+msgid "Core lists"
 msgstr ""
 
 #: src/admin/Actions.php:124
@@ -94,7 +98,7 @@ msgstr ""
 msgid "Could not make a temporary file for the export."
 msgstr ""
 
-#: src/admin/Actions.php:347
+#: src/admin/Actions.php:363
 msgid "Could not make the export."
 msgstr ""
 
@@ -102,11 +106,15 @@ msgstr ""
 msgid "Could not open the zip file."
 msgstr ""
 
-#: src/admin/Actions.php:406
+#: src/admin/Actions.php:281
+msgid "Could not rebuild the lists. The lists in oc-content/languages/ are used."
+msgstr ""
+
+#: src/admin/Actions.php:422
 msgid "Could not save. Check that oc-content/plugin-data/translator/ can be written."
 msgstr ""
 
-#: src/admin/Actions.php:337
+#: src/admin/Actions.php:353
 msgid "Could not write the export."
 msgstr ""
 
@@ -114,7 +122,7 @@ msgstr ""
 msgid "Could not write the zip file."
 msgstr ""
 
-#: admin/page.php:277
+#: admin/page.php:290
 msgid "Deleting a language does not delete your changes. They are in %s."
 msgstr ""
 
@@ -131,13 +139,13 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: admin/page.php:295
-#: src/admin/Screen.php:239
+#: admin/page.php:308
+#: src/admin/Screen.php:256
 msgid "Edit text"
 msgstr ""
 
 #: src/TextCheck.php:22
-#: src/admin/Screen.php:233
+#: src/admin/Screen.php:250
 msgid "Enter a text"
 msgstr ""
 
@@ -151,6 +159,10 @@ msgstr ""
 
 #: admin/page.php:72
 msgid "Filter"
+msgstr ""
+
+#: admin/page.php:267
+msgid "From the lists in oc-content/languages/, which may be older than your Shopclass."
 msgstr ""
 
 #: admin/page.php:83
@@ -174,8 +186,16 @@ msgstr ""
 msgid "Last checked %s"
 msgstr ""
 
-#: src/admin/Screen.php:238
+#: src/admin/Actions.php:283
+msgid "Lists rebuilt: %1$d core texts and %2$d core messages."
+msgstr ""
+
+#: src/admin/Screen.php:255
 msgid "Looks good."
+msgstr ""
+
+#: admin/page.php:266
+msgid "Made from the files of Shopclass %s. They are made again after each update."
 msgstr ""
 
 #: admin/page.php:254
@@ -194,7 +214,7 @@ msgstr ""
 msgid "Needs a look"
 msgstr ""
 
-#: src/admin/Actions.php:308
+#: src/admin/Actions.php:324
 msgid "No changed texts for this language and source yet."
 msgstr ""
 
@@ -222,12 +242,12 @@ msgstr ""
 msgid "No texts need a look."
 msgstr ""
 
-#: src/admin/Actions.php:353
+#: src/admin/Actions.php:369
 msgid "No texts to export for this language."
 msgstr ""
 
 #: admin/page.php:20
-#: src/admin/Screen.php:359
+#: src/admin/Screen.php:388
 msgid "Only an administrator can change texts."
 msgstr ""
 
@@ -249,8 +269,8 @@ msgstr ""
 
 #: admin/page.php:95
 #: admin/page.php:140
-#: admin/page.php:306
-#: src/admin/Screen.php:240
+#: admin/page.php:319
+#: src/admin/Screen.php:257
 msgid "Original text"
 msgstr ""
 
@@ -262,11 +282,11 @@ msgstr ""
 msgid "Placeholders differ"
 msgstr ""
 
-#: src/admin/Screen.php:191
+#: src/admin/Screen.php:207
 msgid "Plugins"
 msgstr ""
 
-#: src/admin/Screen.php:241
+#: src/admin/Screen.php:258
 msgid "Plural"
 msgstr ""
 
@@ -274,7 +294,7 @@ msgstr ""
 msgid "Plural form %1$d: %2$s"
 msgstr ""
 
-#: src/admin/Screen.php:244
+#: src/admin/Screen.php:261
 msgid "Plural form %s"
 msgstr ""
 
@@ -282,20 +302,24 @@ msgstr ""
 msgid "Puts your texts back as they were before the last upload or Remove all. Texts saved since then are lost."
 msgstr ""
 
+#: admin/page.php:270
+msgid "Rebuild lists"
+msgstr ""
+
 #: admin/page.php:257
 msgid "Rebuild the template"
 msgstr ""
 
-#: admin/page.php:271
+#: admin/page.php:284
 msgid "Remove all"
 msgstr ""
 
-#: admin/page.php:264
-#: admin/page.php:272
+#: admin/page.php:277
+#: admin/page.php:285
 msgid "Remove all my changes"
 msgstr ""
 
-#: admin/page.php:270
+#: admin/page.php:283
 msgid "Remove all my changes?"
 msgstr ""
 
@@ -307,11 +331,11 @@ msgstr ""
 msgid "Replace all my changes"
 msgstr ""
 
-#: admin/page.php:319
+#: admin/page.php:332
 msgid "Reset to original"
 msgstr ""
 
-#: admin/page.php:318
+#: admin/page.php:331
 msgid "Save"
 msgstr ""
 
@@ -324,7 +348,7 @@ msgstr ""
 msgid "Search texts"
 msgstr ""
 
-#: src/admin/Screen.php:243
+#: src/admin/Screen.php:260
 msgid "Singular"
 msgstr ""
 
@@ -375,7 +399,7 @@ msgstr ""
 msgid "The file is not a .po file we can read."
 msgstr ""
 
-#: src/admin/Screen.php:75
+#: src/admin/Screen.php:81
 msgid "The file is too big to upload."
 msgstr ""
 
@@ -387,11 +411,11 @@ msgstr ""
 msgid "The full translation has the shipped texts with your changes over them."
 msgstr ""
 
-#: admin/page.php:309
+#: admin/page.php:322
 msgid "The text you replaced is now"
 msgstr ""
 
-#: src/admin/Screen.php:192
+#: src/admin/Screen.php:208
 msgid "Theme"
 msgstr ""
 
@@ -399,7 +423,7 @@ msgstr ""
 msgid "There is nothing to undo."
 msgstr ""
 
-#: src/admin/Actions.php:321
+#: src/admin/Actions.php:337
 #: src/admin/Export.php:78
 msgid "This server cannot make zip files."
 msgstr ""
@@ -413,8 +437,8 @@ msgid "This source has no translation template. Make one from its files."
 msgstr ""
 
 #: admin/page.php:40
-#: src/admin/Screen.php:47
-#: src/admin/Screen.php:53
+#: src/admin/Screen.php:50
+#: src/admin/Screen.php:56
 msgid "Translator"
 msgstr ""
 
@@ -459,27 +483,27 @@ msgstr ""
 
 #: admin/page.php:96
 #: admin/page.php:142
-#: src/admin/Screen.php:242
+#: src/admin/Screen.php:259
 msgid "Your text"
 msgstr ""
 
 #: src/TextCheck.php:43
-#: src/admin/Screen.php:237
+#: src/admin/Screen.php:254
 msgid "Your text cannot contain scripts or event handlers"
 msgstr ""
 
 #: src/TextCheck.php:34
-#: src/admin/Screen.php:235
+#: src/admin/Screen.php:252
 msgid "Your text has a placeholder the original does not have: %s"
 msgstr ""
 
 #: src/TextCheck.php:30
-#: src/admin/Screen.php:234
+#: src/admin/Screen.php:251
 msgid "Your text must keep %s"
 msgstr ""
 
 #: src/TextCheck.php:40
-#: src/admin/Screen.php:236
+#: src/admin/Screen.php:253
 msgid "Your text must keep the same HTML tags as the original"
 msgstr ""
 
@@ -491,29 +515,29 @@ msgstr ""
 msgid "Your texts match the current originals."
 msgstr ""
 
-#: src/admin/Screen.php:314
+#: src/admin/Screen.php:331
 msgid "just now"
 msgstr ""
 
-#: src/admin/Actions.php:282
+#: src/admin/Actions.php:298
 msgid "%1$d text did not pass the check: %2$s"
 msgid_plural "%1$d texts did not pass the check: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/Actions.php:278
+#: src/admin/Actions.php:294
 msgid "%1$d text is not in this source: %2$s"
 msgid_plural "%1$d texts are not in this source: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/Screen.php:324
+#: src/admin/Screen.php:341
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/Screen.php:319
+#: src/admin/Screen.php:336
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""

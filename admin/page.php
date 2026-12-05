@@ -259,6 +259,19 @@ osc_admin_pager([
             </section>
         <?php } ?>
 
+        <?php if ($trView['coreBuilt'] !== null) { ?>
+            <section class="tr-io-part" aria-labelledby="trIoLists">
+                <h3 class="tr-io-title" id="trIoLists"><?php echo osc_esc_html(__('Core lists', 'translator')); ?></h3>
+                <p class="tr-note mt-0"><?php echo osc_esc_html($trView['coreBuilt'] !== ''
+                    ? sprintf(__('Made from the files of Shopclass %s. They are made again after each update.', 'translator'), $trView['coreBuilt'])
+                    : __('From the lists in oc-content/languages/, which may be older than your Shopclass.', 'translator')); ?></p>
+                <form method="post" action="<?php echo osc_esc_html($trView['urls']['post']); ?>"><?php
+                foreach ($trHidden as $trName => $trValue) { ?><input type="hidden" name="<?php echo osc_esc_html($trName); ?>" value="<?php echo osc_esc_html($trValue); ?>"><?php } ?>
+                    <button type="submit" name="<?php echo Screen::ACTION; ?>" value="rebuild" class="btn btn-sm btn-dim"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> <?php echo osc_esc_html(__('Rebuild lists', 'translator')); ?></button>
+                </form>
+            </section>
+        <?php } ?>
+
         <?php if ($trView['hasCustom']) { ?>
             <section class="tr-io-part tr-io-danger" aria-labelledby="trIoRemove">
                 <h3 class="tr-io-title" id="trIoRemove"><?php echo osc_esc_html(__('Remove all my changes', 'translator')); ?></h3>
