@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+### Fixed
+- After a core update, the Core and Core messages lists show the new texts.
+
 ## 0.1.2
 
 ### Changed
