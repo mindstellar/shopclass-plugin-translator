@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
 ### New
-- Edit and reset place names on cores that support them. Download your changes as a .po file and upload them again.
+- Edit and reset place names in each language, under Place names. Needs Shopclass 7.2.
+- Click the Wikidata name heading to list places with a Wikidata name first, or those without one.
+- Download your place names as a `.po` file and upload them again.
 
 ## 0.1.3
 
