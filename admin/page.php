@@ -67,6 +67,12 @@ osc_admin_page_head(__('Translator', 'translator'));
                 <?php } ?>
             </select>
             <?php if ($trPlaces) { ?>
+                <?php // The table heading changes the order; phones hide the heading, so they show this list. ?>
+                <select id="trSort" name="sort" class="form-select form-select-sm d-md-none" aria-label="<?php echo osc_esc_html(__('Order', 'translator')); ?>">
+                    <?php foreach (['named' => __('With a Wikidata name first', 'translator'), 'missing' => __('Without a Wikidata name first', 'translator')] as $trKey => $trWord) { ?>
+                        <option value="<?php echo $trKey; ?>"<?php echo $trKey === $trView['sort'] ? ' selected' : ''; ?>><?php echo osc_esc_html($trWord); ?></option>
+                    <?php } ?>
+                </select>
                 <select id="trLevel" name="level" class="form-select form-select-sm" aria-label="<?php echo osc_esc_html(__('Place type', 'translator')); ?>">
                     <?php foreach (['city' => __('Cities', 'translator'), 'region' => __('Regions', 'translator'), 'country' => __('Countries', 'translator')] as $trKey => $trWord) { ?>
                         <option value="<?php echo osc_esc_html($trKey); ?>"<?php echo $trKey === $trView['level'] ? ' selected' : ''; ?>><?php echo osc_esc_html($trWord); ?></option>

@@ -41,6 +41,7 @@ final class Places
         return [
             'level' => Params::getParamEnum('level', ['city', 'region', 'country'], 'city'),
             'country' => preg_match('/^[A-Z]{2}$/D', $country) ? $country : '',
+            'sort' => Params::getParamEnum('sort', ['named', 'missing'], 'named'),
             'cursor' => substr(Params::getParamString('cursor', false, false, false), 0, 1024),
         ];
     }
@@ -49,13 +50,14 @@ final class Places
     {
         $query = new LocationNameQuery();
         $listing = $query->page($state['locale'], $state['level'], $state['country'], $state['q'],
-            $state['filter'] === 'changed', $state['cursor']);
+            $state['filter'] === 'changed', $state['cursor'], $state['sort']);
 
         return [
             'listing' => $listing,
             'countries' => $query->countries(),
             'urls' => [
                 'post' => osc_route_admin_url(Screen::ROUTE),
+                'sort' => Screen::url(['sort' => $state['sort'] === 'named' ? 'missing' : 'named', 'cursor' => ''] + $state),
                 'download' => Screen::url($state, [Screen::ACTION => 'download']),
             ],
         ];

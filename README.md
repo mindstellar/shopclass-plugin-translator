@@ -35,7 +35,7 @@ E-mail templates, categories and pages are content. They keep their own screens.
 
 ## Place names
 
-On a core with place name editing, choose **Place names** and an enabled language. Filter by country, region or city. Search from the start of a stored or displayed name. Each page shows up to 50 places. **Changed only** shows your own names.
+On a core with place name editing, choose **Place names** and an enabled language. Filter by country, region or city. Search from the start of a stored or displayed name. Each page shows up to 50 places. Places with a Wikidata name come first; click the **Wikidata name** heading to list those without one first. **Changed only** shows your own names.
 
 **Edit** saves a name of up to 100 characters in the site's location database. A fill keeps your spelling and updates the Wikidata column. **Reset to Wikidata** follows the catalog again. If another place in the same list already shows that name, resolve the conflict first. **Use stored name** removes your translation when there is no catalog spelling.
 

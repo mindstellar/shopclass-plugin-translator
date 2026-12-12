@@ -1210,7 +1210,15 @@ TestPlaceQuery::$rows = [
 ];
 $GLOBALS['request'] = $places + ['filter' => 'changed', 'cursor' => 'abc'];
 $out = page();
-pin('passes the place filters and cursor', ['hi_IN', 'city', 'GR', 'Ath', true, 'abc'], TestPlaceQuery::$filters);
+pin('passes the place filters, cursor and sort', ['hi_IN', 'city', 'GR', 'Ath', true, 'abc', 'named'], TestPlaceQuery::$filters);
+preg_match('#<th class="sorting_desc"><a href="([^"]*)"#', $out, $m);
+check('the heading turns the order round, from the first page', str_contains($m[1] ?? '', 'sort=missing') && str_contains($m[1], 'country=GR')
+    && !str_contains($m[1], 'cursor=abc'), $m[1] ?? '');
+$GLOBALS['request']['sort'] = 'missing';
+$out = page();
+pin('the other order is passed on', 'missing', end(TestPlaceQuery::$filters));
+check('the order is kept by the filters and the pages', str_contains($out, '<option value="missing" selected>')
+    && preg_match('#rel="next" href="[^"]*sort=missing#', $out) === 1 && preg_match('#<th class="sorting_asc"><a href="[^"]*sort=named#', $out) === 1);
 check('shows the list, no file drawer', str_contains($out, 'Reset to Wikidata') && !str_contains($out, 'trIoOpen'));
 check('escapes every name and the cursor', str_contains($out, '&lt;x&gt;') && str_contains($out, '&quot;&lt;y&gt;')
     && str_contains($out, '&lt;z&gt;') && str_contains($out, 'token%2B%2F'));

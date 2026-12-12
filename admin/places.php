@@ -21,6 +21,8 @@ $trFields = static function () use ($trHidden): void {
 $trStored = __('Stored name', 'translator');
 $trPack = __('Wikidata name', 'translator');
 $trOwn = __('Your name', 'translator');
+$trNamed = $trView['sort'] === 'named';
+$trSortTitle = $trNamed ? __('Show places without a Wikidata name first', 'translator') : __('Show places with a Wikidata name first', 'translator');
 ?>
 </div>
 <div class="osc-toolbar osc-toolbar-between tr-place-files">
@@ -36,7 +38,7 @@ $trOwn = __('Your name', 'translator');
 <table class="table tr-table tr-places">
     <thead><tr>
         <th><?php echo osc_esc_html($trStored); ?></th>
-        <th><?php echo osc_esc_html($trPack); ?></th>
+        <th class="<?php echo $trNamed ? 'sorting_desc' : 'sorting_asc'; ?>"><a href="<?php echo osc_esc_html($trView['urls']['sort']); ?>" title="<?php echo osc_esc_html($trSortTitle); ?>"><?php echo osc_esc_html($trPack); ?><span class="visually-hidden">. <?php echo osc_esc_html($trSortTitle); ?></span></a></th>
         <th><?php echo osc_esc_html($trOwn); ?></th>
         <th><span class="visually-hidden"><?php echo osc_esc_html(__('Actions', 'translator')); ?></span></th>
     </tr></thead>

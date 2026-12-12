@@ -353,7 +353,7 @@ final class Screen
 
     private static function placeFields(array $state): array
     {
-        return array_intersect_key($state, array_flip(['country', 'level', 'cursor']));
+        return array_intersect_key($state, array_flip(['country', 'level', 'sort', 'cursor']));
     }
 
     private static function ago(int $at, int $now): string
