@@ -100,7 +100,7 @@ osc_admin_page_head(__('Translator', 'translator'));
         require __DIR__ . '/places.php';
         return;
     } ?>
-    <button type="button" class="btn btn-sm btn-dim" id="trIoOpen"  aria-haspopup="dialog" aria-controls="trIo"><i class="bi bi-arrow-down-up" aria-hidden="true"></i> <?php echo osc_esc_html(__('Import and export', 'translator')); ?></button>
+    <button type="button" class="btn btn-sm btn-dim" id="trIoOpen" aria-haspopup="dialog" aria-controls="trIo"><i class="bi bi-arrow-down-up" aria-hidden="true"></i> <?php echo osc_esc_html(__('Import and export', 'translator')); ?></button>
 </div>
 <?php if ($trView['template'] === 'none' && $trView['canTemplate']) { ?>
 <form method="post" action="<?php echo osc_esc_html($trView['urls']['post']); ?>" class="tr-template"><?php
