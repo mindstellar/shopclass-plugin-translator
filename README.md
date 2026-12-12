@@ -4,7 +4,7 @@ Change or translate any text on your site: the admin, the theme and plugins. You
 
 ![Translator in the Shopclass admin](assets/screenshot-1.png)
 
-Your texts are saved in `oc-content/plugin-data/translator/`. They stay through updates. Uninstalling the plugin keeps them too. Delete that folder to remove them.
+Theme, plugin and core texts are saved in `oc-content/plugin-data/translator/`. They stay through updates. Uninstalling the plugin keeps them too. Delete that folder to remove them.
 
 ## Requirements
 
@@ -33,9 +33,17 @@ The Core and Core messages lists are made from Shopclass's own files, again afte
 
 E-mail templates, categories and pages are content. They keep their own screens.
 
+## Place names
+
+On a core with place name editing, choose **Place names** and an enabled language. Filter by country, region or city. Search from the start of a stored or displayed name. Each page shows up to 50 places. **Changed only** shows your own names.
+
+**Edit** saves a name of up to 100 characters in the site's location database. A fill keeps your spelling and updates the Wikidata column. **Reset to Wikidata** follows the catalog again. If another place in the same list already shows that name, resolve the conflict first. **Use stored name** removes your translation when there is no catalog spelling.
+
+**Download my changes** includes edits across all countries and place types for this language. It skips local regions and cities without a Wikidata ID. **Upload** merges a places file for the same language (up to 2 MiB). The place identifier and slug path must both match. The result counts saved, unmatched and invalid entries. Back up the database for these names. File backups and Undo in the other lists apply only to text translations.
+
 ## Upload and download
 
-These are in the Import and export drawer, opened from the button above the list.
+For text translations, these are in the Import and export drawer, opened from the button above the list.
 
 - Download my changes gives a `.po` file with your changed texts only.
 - Export full translation gives a `.po` with the shipped translation and your changes together, for the chosen language and source.

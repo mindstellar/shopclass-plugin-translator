@@ -59,3 +59,18 @@
 .tr-modes .form-check { margin-block-end:.35rem; }
 .tr-template { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-block:1rem; }
 .tr-template .tr-note { margin:0; }
+
+.tr-place-filter { max-inline-size:none; flex-wrap:wrap; }
+.tr-place-files { gap:.5rem; margin-block:.75rem; }
+.tr-place-files form { min-inline-size:0; flex-wrap:wrap; margin:0; }
+.tr-place-files input { flex:1 1 12rem; min-inline-size:0; max-inline-size:100%; }
+.tr-places th:nth-child(-n+3) { inline-size:24%; }
+.tr-places .tr-row { cursor:auto; overflow-wrap:anywhere; }
+.tr-places summary { cursor:pointer; }
+.tr-places details[open] summary { margin-block-end:.5rem; }
+.tr-places .btn { white-space:normal; }
+.tr-places form { margin:0; }
+@media (max-width:767.98px) {
+  .tr-place-files { align-items:stretch; flex-direction:column; }
+  .tr-place-files form { inline-size:100%; }
+}

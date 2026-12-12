@@ -12,6 +12,7 @@ require __DIR__ . '/lib/bootstrap.php';
 define('OSCLASS_VERSION', '7.1.2');
 
 use mindstellar\translator\admin\Actions;
+use mindstellar\translator\admin\Places;
 use mindstellar\translator\admin\PoUpload;
 use mindstellar\translator\admin\Screen;
 use mindstellar\translator\CoreTemplates;
@@ -1146,5 +1147,131 @@ pin('admin request wires the screen', ['translator/index.php_uninstall', 'transl
 pin('the route points at the page', [['translator', 'translator/admin/page.php']], $w['routes'] ?? null);
 pin('front request leaves the screen out', [], wiring('7.0.6', false)['routes'] ?? null);
 pin('an old core does not wire the screen', ['translator/index.php_uninstall', 'admin_page_header'], wiring('7.0.5', true)['hooks'] ?? null);
+
+harness_section('place names');
+$places = base(['source' => 'places', 'locale' => 'hi_IN', 'country' => 'GR', 'level' => 'city', 'q' => 'Ath']);
+$save = $places + ['tr_do' => 'save', 'place_id' => '9', 'place_name' => 'Αθήναι'];
+$GLOBALS['request'] = $places;
+check('older cores have no places picker', !str_contains(page(), 'value="places"'));
+run($save);
+pin('a stale place form cannot write to core texts', [], $GLOBALS['flashes']);
+
+final class TestPlaceQuery
+{
+    public static array $filters = [];
+    public static array $rows = [];
+
+    public function countries(): array
+    {
+        return ['GR' => 'Greece'];
+    }
+
+    public function page(...$args): array
+    {
+        self::$filters = $args;
+        return ['rows' => [self::$rows[0]], 'next' => 'token+/', 'previous' => ''];
+    }
+
+    public function source(string $type, string $country, int $source, string $locale): ?array
+    {
+        foreach (self::$rows as $row) {
+            if ($row['type'] === $type && $row['country'] === $country && (int) $row['source_id'] === $source) {
+                return $row;
+            }
+        }
+        return null;
+    }
+}
+
+final class TestPlaceService
+{
+    public static array $writes = [];
+
+    public function saveName(...$args): void
+    {
+        self::$writes[] = $args;
+    }
+
+    public function resetName(...$args): void
+    {
+        self::$writes[] = $args;
+    }
+}
+class_alias(TestPlaceQuery::class, 'mindstellar\location\LocationNameQuery');
+class_alias(TestPlaceService::class, 'mindstellar\location\LocationService');
+$athens = ['type' => 'city', 'country' => 'GR', 'source_id' => 1524, 'id' => 9, 'stored' => 'Athens',
+    'slug' => 'athens', 'region_slug' => 'attica', 'name' => 'Αθήναι', 'pack' => 'Αθήνα'];
+TestPlaceQuery::$rows = [
+    ['stored' => '<x>', 'name' => '"<y>', 'pack' => '<z>'] + $athens,
+    ['type' => 'region', 'source_id' => 17, 'id' => 2, 'region_slug' => null, 'slug' => 'attica',
+        'stored' => 'Attica', 'name' => 'Αττική', 'pack' => null] + $athens,
+    ['type' => 'country', 'source_id' => null, 'id' => 'GR', 'region_slug' => null, 'slug' => 'greece',
+        'stored' => 'Greece', 'name' => 'Ελλάς', 'pack' => 'Ελλάδα'] + $athens,
+];
+$GLOBALS['request'] = $places + ['filter' => 'changed', 'cursor' => 'abc'];
+$out = page();
+pin('passes the place filters and cursor', ['hi_IN', 'city', 'GR', 'Ath', true, 'abc'], TestPlaceQuery::$filters);
+check('shows the list, no file drawer', str_contains($out, 'Reset to Wikidata') && !str_contains($out, 'trIoOpen'));
+check('escapes every name and the cursor', str_contains($out, '&lt;x&gt;') && str_contains($out, '&quot;&lt;y&gt;')
+    && str_contains($out, '&lt;z&gt;') && str_contains($out, 'token%2B%2F'));
+run($save, 'GET');
+run(['locale' => 'unknown'] + $save);
+$GLOBALS['moderator'] = true;
+run($save);
+$GLOBALS['moderator'] = false;
+$GLOBALS['csrfOk'] = false;
+try {
+    run($save);
+    check('place writes need a token', false);
+} catch (RuntimeException $e) {
+    pin('place writes need a token', 'csrf', $e->getMessage());
+}
+$GLOBALS['csrfOk'] = true;
+run(['place_name' => '<b>city</b>'] + $save);
+pin('no writes for GET, stale language, moderator, bad token or markup', [], TestPlaceService::$writes);
+$url = run($save);
+check('save keeps the search', str_contains($url, 'q=Ath') && str_contains($url, 'country=GR'));
+run(['tr_do' => 'reset'] + $save);
+pin('edit and reset one name', [['city', '9', 'hi_IN', 'Αθήναι'], ['city', '9', 'hi_IN']], TestPlaceService::$writes);
+
+harness_section('place files');
+TestPlaceQuery::$rows[0] = $athens;
+$rows = TestPlaceQuery::$rows;
+$rows[] = ['source_id' => null, 'stored' => 'Local'] + $athens;
+$po = implode('', iterator_to_array(Places::po('hi_IN', $rows)));
+check('one places header', substr_count($po, 'X-Domain: places') === 1);
+check('city id, path and catalog name', str_contains($po, "replaced: Αθήνα\n#: GR/attica/athens\nmsgctxt \"city:GR:1524\"\nmsgid \"Athens\"\nmsgstr \"Αθήναι\""));
+check('country and region have their own keys', str_contains($po, 'msgctxt "region:GR:17"') && str_contains($po, 'msgctxt "country:GR"'));
+check('omits local places and absent catalog spellings', !str_contains($po, 'Local') && substr_count($po, 'replaced:') === 2);
+TestPlaceService::$writes = [];
+$tmp = tmpdir() . '/places.po';
+foreach (['hi_IN' => 'el_GR', 'X-Domain: places' => 'X-Domain: core'] as $from => $to) {
+    file_put_contents($tmp, str_replace($from, $to, $po));
+    try {
+        Places::upload($tmp, 'hi_IN');
+        check('reject wrong ' . $from, false);
+    } catch (InvalidArgumentException $e) {
+        check('reject wrong ' . $from, true);
+    }
+}
+$cityPo = implode('', iterator_to_array(Places::po('hi_IN', [$athens])));
+foreach (['GR/attica/athens' => 'GR/other/athens', 'city:GR:1524' => 'city:GR:1525', 'city:GR' => 'city:CY'] as $from => $to) {
+    file_put_contents($tmp, str_replace($from, $to, $cityPo));
+    pin('unmatched ' . $to, 1, Places::upload($tmp, 'hi_IN')['unmatched']);
+}
+foreach (['', '<b>abc</b>', str_repeat('अ', 101), str_repeat('a', 17000)] as $i => $value) {
+    file_put_contents($tmp, str_replace('Αθήναι', $value, $cityPo));
+    pin('invalid name ' . $i, 1, Places::upload($tmp, 'hi_IN')['invalid']);
+}
+file_put_contents($tmp, str_replace('msgctxt', "#, fuzzy\nmsgctxt", $cityPo));
+pin('skip fuzzy entries', 1, Places::upload($tmp, 'hi_IN')['invalid']);
+pin('bad uploads changed nothing', [], TestPlaceService::$writes);
+file_put_contents($tmp, $po);
+run($places + ['tr_do' => 'upload'], 'POST', ['file' => ['error' => UPLOAD_ERR_OK, 'tmp_name' => $tmp, 'size' => strlen($po)]]);
+pin('round trip by source and slug, writes by local id', [
+    ['city', 9, 'hi_IN', 'Αθήναι'], ['region', 2, 'hi_IN', 'Αττική'], ['country', 'GR', 'hi_IN', 'Ελλάς'],
+], TestPlaceService::$writes);
+check('reports the number saved', str_contains(flashes('ok')[0] ?? '', 'Saved 3 names'));
+check('no places file in plugin-data', !is_file($dir . 'hi_IN/places.po'));
 
 exit(harness_result());

@@ -88,8 +88,18 @@ final class Screen
             return;
         }
         $state = self::state();
+        if (Params::getParamString('source') === 'places'
+            && ($state['source']->kind() !== 'places' || Params::getParamString('locale') !== $state['locale'])) {
+            // A stale form must never edit a fallback source or language.
+            osc_redirect_to(self::url($state));
+            return;
+        }
         if ($do === 'download') {
             self::guard();
+            if ($state['source']->kind() === 'places') {
+                Places::download($state['locale']);
+                return;
+            }
             Actions::download($state, self::store());
 
             return;
@@ -101,6 +111,10 @@ final class Screen
         }
         osc_csrf_check();
         self::guard();
+        if ($state['source']->kind() === 'places') {
+            Places::write($do, $state);
+            return;
+        }
         switch ($do) {
             case 'save':
                 Actions::save($state, self::store());
@@ -169,6 +183,11 @@ final class Screen
             $source = new Source('core', 'core', 'core', 'Core', null, '', 'core.po');
         }
 
+        $places = Params::getParamString('source') === 'places' && Places::available();
+        if ($places) {
+            $source = Places::source();
+        }
+
         $q = trim(Params::getParamString('q', false, false, false));
         $q = preg_match('//u', $q) === 1 ? trim(mb_substr($q, 0, Listing::MAX_QUERY)) : '';
 
@@ -176,9 +195,9 @@ final class Screen
             'locale' => $locale,
             'source' => $source,
             'q'      => $q,
-            'filter' => (string) Params::getParamEnum('filter', Listing::FILTERS, 'all'),
+            'filter' => (string) Params::getParamEnum('filter', $places ? ['all', 'changed'] : Listing::FILTERS, 'all'),
             'page'   => max(1, Params::getParamInt('iPage', 1)),
-        ];
+        ] + ($places ? Places::filters() : []);
     }
 
     public static function view(): array
@@ -186,6 +205,24 @@ final class Screen
         $state   = self::state();
         $locale  = $state['locale'];
         $source  = $state['source'];
+        $locales = [];
+        foreach (Locales::installed() as $code) {
+            $locales[$code] = self::localeLabel($code);
+        }
+        $groups = [];
+        foreach (self::sources()->all() as $s) {
+            $group = $s->kind() === 'plugin' ? __('Plugins', 'translator')
+                : ($s->kind() === 'theme' ? __('Theme', 'translator') : __('Core', 'translator'));
+            $groups[$group][] = $s;
+        }
+
+        if (Places::available()) {
+            $groups[__('Core', 'translator')][] = Places::source();
+        }
+        if ($source->kind() === 'places') {
+            return $state + ['locales' => $locales, 'groups' => $groups] + Places::view($state);
+        }
+
         $store   = self::store();
         $strings = SourceStrings::read($source, $locale);
         $custom  = $store->read($locale, $source);
@@ -197,17 +234,6 @@ final class Screen
         $listing = Listing::page($rows, $state['q'], $state['filter'], $state['page']);
         $state['page'] = $listing['page'];
         $forms   = SourceStrings::pluralForms($source, $locale);
-
-        $locales = [];
-        foreach (Locales::installed() as $code) {
-            $locales[$code] = self::localeLabel($code);
-        }
-        $groups = [];
-        foreach (self::sources()->all() as $s) {
-            $group = $s->kind() === 'plugin' ? __('Plugins', 'translator')
-                : ($s->kind() === 'theme' ? __('Theme', 'translator') : __('Core', 'translator'));
-            $groups[$group][] = $s;
-        }
 
         $sync   = null;
         $hasAny = false;
@@ -277,6 +303,7 @@ final class Screen
         if (($state['filter'] ?? 'all') !== 'all') {
             $args['filter'] = (string) $state['filter'];
         }
+        $args += self::placeFields($state);
         $args['iPage'] = (string) ($state['page'] ?? 1);
         $out = [];
         foreach ($args + $extra as $k => $v) {
@@ -321,7 +348,12 @@ final class Screen
             'q'      => (string) ($view['q'] ?? ''),
             'filter' => (string) ($view['filter'] ?? 'all'),
             'iPage'  => (string) ($view['page'] ?? 1),
-        ];
+        ] + self::placeFields($view);
+    }
+
+    private static function placeFields(array $state): array
+    {
+        return array_intersect_key($state, array_flip(['country', 'level', 'cursor']));
     }
 
     private static function ago(int $at, int $now): string
