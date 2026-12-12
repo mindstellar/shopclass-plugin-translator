@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### New
+- Edit and reset place names on cores that support them. Download your changes as a .po file and upload them again.
+
 ## 0.1.3
 
 ### Fixed

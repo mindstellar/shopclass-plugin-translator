@@ -23,6 +23,8 @@ if (osc_is_moderator()) {
 }
 
 $trView   = Screen::view();
+$trPlaces = $trView['source']->kind() === 'places';
+$trSearch = $trPlaces ? __('Search places', 'translator') : __('Search texts', 'translator');
 $trList   = $trView['listing'];
 $trSource = $trView['source'];
 $trState  = [
@@ -47,7 +49,7 @@ osc_admin_page_head(__('Translator', 'translator'));
         <input type="hidden" name="page" value="plugins">
         <input type="hidden" name="action" value="renderplugin">
         <input type="hidden" name="route" value="<?php echo osc_esc_html(Screen::ROUTE); ?>">
-        <div class="osc-filter tr-filter">
+        <div class="osc-filter tr-filter<?php echo $trPlaces ? ' tr-place-filter' : ''; ?>">
             <label class="visually-hidden" for="trLocale"><?php echo osc_esc_html(__('Language', 'translator')); ?></label>
             <select id="trLocale" name="locale" class="form-select form-select-sm">
                 <?php foreach ($trView['locales'] as $trCode => $trName) { ?>
@@ -64,9 +66,22 @@ osc_admin_page_head(__('Translator', 'translator'));
                     </optgroup>
                 <?php } ?>
             </select>
-            <label class="visually-hidden" for="trQ"><?php echo osc_esc_html(__('Search texts', 'translator')); ?></label>
+            <?php if ($trPlaces) { ?>
+                <select id="trLevel" name="level" class="form-select form-select-sm" aria-label="<?php echo osc_esc_html(__('Place type', 'translator')); ?>">
+                    <?php foreach (['city' => __('Cities', 'translator'), 'region' => __('Regions', 'translator'), 'country' => __('Countries', 'translator')] as $trKey => $trWord) { ?>
+                        <option value="<?php echo osc_esc_html($trKey); ?>"<?php echo $trKey === $trView['level'] ? ' selected' : ''; ?>><?php echo osc_esc_html($trWord); ?></option>
+                    <?php } ?>
+                </select>
+                <select id="trCountry" name="country" class="form-select form-select-sm" aria-label="<?php echo osc_esc_html(__('Country', 'translator')); ?>">
+                    <option value=""><?php echo osc_esc_html(__('All countries', 'translator')); ?></option>
+                    <?php foreach ($trView['countries'] as $trCode => $trWord) { ?>
+                        <option value="<?php echo osc_esc_html($trCode); ?>"<?php echo strtoupper($trCode) === $trView['country'] ? ' selected' : ''; ?>><?php echo osc_esc_html($trWord); ?></option>
+                    <?php } ?>
+                </select>
+            <?php } ?>
+            <label class="visually-hidden" for="trQ"><?php echo osc_esc_html($trSearch); ?></label>
             <input type="search" name="q" id="trQ" class="form-control form-control-sm tr-search" maxlength="<?php echo Listing::MAX_QUERY; ?>"
-                   value="<?php echo osc_esc_html($trView['q']); ?>" placeholder="<?php echo osc_esc_html(__('Search texts', 'translator')); ?>">
+                   value="<?php echo osc_esc_html($trView['q']); ?>" placeholder="<?php echo osc_esc_html($trSearch); ?>">
             <button type="submit" class="btn btn-sm btn-primary" title="<?php echo osc_esc_html(__('Search', 'translator')); ?>"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden"><?php echo osc_esc_html(__('Search', 'translator')); ?></span></button>
         </div>
         <div class="osc-segmented" role="group" aria-label="<?php echo osc_esc_html(__('Filter', 'translator')); ?>">
@@ -74,12 +89,17 @@ osc_admin_page_head(__('Translator', 'translator'));
                 'all'     => __('All', 'translator'),
                 'changed' => __('Changed only', 'translator'),
                 'look'    => __('Needs a look', 'translator'),
-            ] as $trKey => $trWord) { ?>
+            ] as $trKey => $trWord) {
+                if ($trPlaces && $trKey === 'look') { continue; } ?>
                 <input type="radio" name="filter" id="trFilter-<?php echo $trKey; ?>" value="<?php echo $trKey; ?>"<?php echo $trKey === $trView['filter'] ? ' checked' : ''; ?>>
-                <label for="trFilter-<?php echo $trKey; ?>"><?php echo osc_esc_html($trWord) . osc_admin_count((int) $trView['counts'][$trKey]); ?></label>
+                <label for="trFilter-<?php echo $trKey; ?>"><?php echo osc_esc_html($trWord) . ($trPlaces ? '' : osc_admin_count((int) $trView['counts'][$trKey])); ?></label>
             <?php } ?>
         </div>
     </form>
+    <?php if ($trPlaces) {
+        require __DIR__ . '/places.php';
+        return;
+    } ?>
     <button type="button" class="btn btn-sm btn-dim" id="trIoOpen" aria-haspopup="dialog" aria-controls="trIo"><i class="bi bi-arrow-down-up" aria-hidden="true"></i> <?php echo osc_esc_html(__('Import and export', 'translator')); ?></button>
 </div>
 <?php if ($trView['template'] === 'none' && $trView['canTemplate']) { ?>

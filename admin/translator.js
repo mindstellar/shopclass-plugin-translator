@@ -65,6 +65,12 @@
     window.trCheck = trCheck;
 
     function init() {
+        var controls = document.getElementById('trControls');
+        if (controls) {
+            controls.querySelectorAll('select, input[name="filter"]').forEach(function (el) {
+                el.addEventListener('change', function () { controls.submit(); });
+            });
+        }
         var drawer = document.getElementById('trDrawer');
         var backdrop = document.getElementById('trBackdrop');
         if (!drawer || !backdrop) {
@@ -255,13 +261,6 @@
                 el.addEventListener('click', close);
             }
         });
-
-        var controls = document.getElementById('trControls');
-        if (controls) {
-            controls.querySelectorAll('select, input[name="filter"]').forEach(function (el) {
-                el.addEventListener('change', function () { controls.submit(); });
-            });
-        }
     }
 
     function noDialogOpen() {

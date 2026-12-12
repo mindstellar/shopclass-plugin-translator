@@ -8,20 +8,25 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Language: \n"
 
-#: admin/page.php:98
+#: admin/page.php:118
+#: admin/places.php:41
 msgid "Actions"
 msgstr ""
 
-#: admin/page.php:216
+#: admin/page.php:236
 msgid "Add to my changes"
 msgstr ""
 
-#: admin/page.php:74
+#: admin/page.php:89
 msgid "All"
 msgstr ""
 
-#: admin/page.php:278
-#: admin/page.php:282
+#: admin/page.php:76
+msgid "All countries"
+msgstr ""
+
+#: admin/page.php:298
+#: admin/page.php:302
 msgid "All your changed texts for %s go back to the original. You can undo this once."
 msgstr ""
 
@@ -34,8 +39,8 @@ msgstr ""
 msgid "Back to the original text."
 msgstr ""
 
-#: admin/page.php:285
-#: admin/page.php:333
+#: admin/page.php:305
+#: admin/page.php:353
 msgid "Cancel"
 msgstr ""
 
@@ -43,15 +48,15 @@ msgstr ""
 msgid "Change or translate any text on your site. Pick the language and the source, then click a text to edit it. Your changes are kept when core, themes and plugins update."
 msgstr ""
 
-#: admin/page.php:43
+#: admin/page.php:45
 msgid "Change or translate any text on your site. Your changes are kept when core, themes and plugins update."
 msgstr ""
 
-#: admin/page.php:165
+#: admin/page.php:185
 msgid "Changed"
 msgstr ""
 
-#: admin/page.php:75
+#: admin/page.php:90
 msgid "Changed only"
 msgstr ""
 
@@ -59,7 +64,7 @@ msgstr ""
 msgid "Check again"
 msgstr ""
 
-#: admin/page.php:107
+#: admin/page.php:127
 msgid "Check the spelling, or search for a shorter part of the text."
 msgstr ""
 
@@ -72,21 +77,31 @@ msgstr ""
 msgid "Choose a .po file."
 msgstr ""
 
-#: admin/page.php:108
+#: src/admin/Places.php:208
+#: src/admin/Places.php:244
+msgid "Choose a place names file for this language."
+msgstr ""
+
+#: admin/page.php:71
+msgid "Cities"
+msgstr ""
+
+#: admin/page.php:128
 msgid "Clear search"
 msgstr ""
 
-#: admin/page.php:189
-#: admin/page.php:294
-#: admin/page.php:310
+#: admin/page.php:209
+#: admin/page.php:314
+#: admin/page.php:330
 msgid "Close"
 msgstr ""
 
-#: src/admin/Screen.php:208
+#: src/admin/Screen.php:215
+#: src/admin/Screen.php:220
 msgid "Core"
 msgstr ""
 
-#: admin/page.php:264
+#: admin/page.php:284
 msgid "Core lists"
 msgstr ""
 
@@ -110,6 +125,10 @@ msgstr ""
 msgid "Could not rebuild the lists. The lists in oc-content/languages/ are used."
 msgstr ""
 
+#: src/admin/Places.php:99
+msgid "Could not save place names."
+msgstr ""
+
 #: src/admin/Actions.php:422
 msgid "Could not save. Check that oc-content/plugin-data/translator/ can be written."
 msgstr ""
@@ -122,30 +141,44 @@ msgstr ""
 msgid "Could not write the zip file."
 msgstr ""
 
-#: admin/page.php:290
+#: admin/page.php:71
+msgid "Countries"
+msgstr ""
+
+#: admin/page.php:75
+msgid "Country"
+msgstr ""
+
+#: admin/page.php:310
 msgid "Deleting a language does not delete your changes. They are in %s."
 msgstr ""
 
-#: admin/page.php:238
+#: admin/page.php:258
 msgid "Download"
 msgstr ""
 
-#: admin/page.php:241
+#: admin/page.php:261
+#: admin/places.php:27
 msgid "Download my changes (.po)"
 msgstr ""
 
-#: admin/page.php:156
-#: admin/page.php:167
+#: admin/page.php:176
+#: admin/page.php:187
+#: admin/places.php:58
 msgid "Edit"
 msgstr ""
 
-#: admin/page.php:308
-#: src/admin/Screen.php:256
+#: admin/page.php:328
+#: src/admin/Screen.php:282
 msgid "Edit text"
 msgstr ""
 
+#: src/admin/Places.php:84
+msgid "Enter a plain name or use Reset to Wikidata."
+msgstr ""
+
 #: src/TextCheck.php:22
-#: src/admin/Screen.php:250
+#: src/admin/Screen.php:276
 msgid "Enter a text"
 msgstr ""
 
@@ -157,20 +190,20 @@ msgstr ""
 msgid "Export full translation (.po)"
 msgstr ""
 
-#: admin/page.php:72
+#: admin/page.php:87
 msgid "Filter"
 msgstr ""
 
-#: admin/page.php:267
+#: admin/page.php:287
 msgid "From the lists in oc-content/languages/, which may be older than your Shopclass."
 msgstr ""
 
-#: admin/page.php:83
-#: admin/page.php:187
+#: admin/page.php:103
+#: admin/page.php:207
 msgid "Import and export"
 msgstr ""
 
-#: admin/page.php:155
+#: admin/page.php:175
 msgid "Keep mine"
 msgstr ""
 
@@ -178,7 +211,7 @@ msgstr ""
 msgid "Kept your text."
 msgstr ""
 
-#: admin/page.php:51
+#: admin/page.php:53
 msgid "Language"
 msgstr ""
 
@@ -190,32 +223,40 @@ msgstr ""
 msgid "Lists rebuilt: %1$d core texts and %2$d core messages."
 msgstr ""
 
-#: src/admin/Screen.php:255
+#: src/admin/Screen.php:281
 msgid "Looks good."
 msgstr ""
 
-#: admin/page.php:266
+#: admin/page.php:286
 msgid "Made from the files of Shopclass %s. They are made again after each update."
 msgstr ""
 
-#: admin/page.php:254
+#: admin/page.php:274
 msgid "Made from the files of this theme or plugin. Rebuild it after an update."
 msgstr ""
 
-#: admin/page.php:89
+#: admin/page.php:109
 msgid "Make a template"
 msgstr ""
 
-#: admin/page.php:226
+#: admin/page.php:246
 msgid "Max 2 MB, for this language and source. You can undo an upload once."
 msgstr ""
 
-#: admin/page.php:76
+#: admin/page.php:91
 msgid "Needs a look"
+msgstr ""
+
+#: admin/places.php:77
+msgid "Next"
 msgstr ""
 
 #: src/admin/Actions.php:324
 msgid "No changed texts for this language and source yet."
+msgstr ""
+
+#: admin/places.php:45
+msgid "No matching places."
 msgstr ""
 
 #: src/admin/Actions.php:63
@@ -230,15 +271,15 @@ msgstr ""
 msgid "No texts in the file match this source."
 msgstr ""
 
-#: admin/page.php:106
+#: admin/page.php:126
 msgid "No texts match your search."
 msgstr ""
 
-#: admin/page.php:115
+#: admin/page.php:135
 msgid "No texts match."
 msgstr ""
 
-#: admin/page.php:111
+#: admin/page.php:131
 msgid "No texts need a look."
 msgstr ""
 
@@ -247,46 +288,67 @@ msgid "No texts to export for this language."
 msgstr ""
 
 #: admin/page.php:20
-#: src/admin/Screen.php:388
+#: src/admin/Screen.php:420
 msgid "Only an administrator can change texts."
 msgstr ""
 
-#: admin/page.php:222
+#: admin/page.php:242
 msgid "Only the texts in the file are kept."
 msgstr ""
 
-#: admin/page.php:243
+#: admin/page.php:263
 msgid "Only your changed texts for this language and source."
 msgstr ""
 
-#: admin/page.php:163
+#: admin/page.php:183
 msgid "Original changed"
 msgstr ""
 
-#: admin/page.php:159
+#: admin/page.php:179
 msgid "Original removed"
 msgstr ""
 
-#: admin/page.php:95
-#: admin/page.php:140
-#: admin/page.php:319
-#: src/admin/Screen.php:257
+#: admin/page.php:115
+#: admin/page.php:160
+#: admin/page.php:339
+#: src/admin/Screen.php:283
 msgid "Original text"
 msgstr ""
 
-#: admin/page.php:113
+#: admin/page.php:133
 msgid "Pick a text in All to change it. Your changes show here."
 msgstr ""
 
-#: admin/page.php:161
+#: src/admin/Places.php:90
+msgid "Place name reset."
+msgstr ""
+
+#: src/admin/Places.php:87
+msgid "Place name saved."
+msgstr ""
+
+#: admin/places.php:76
+#: src/admin/Places.php:35
+msgid "Place names"
+msgstr ""
+
+#: admin/places.php:31
+msgid "Place names file (.po)"
+msgstr ""
+
+#: admin/page.php:70
+msgid "Place type"
+msgstr ""
+
+#: admin/page.php:181
 msgid "Placeholders differ"
 msgstr ""
 
-#: src/admin/Screen.php:207
+#: src/admin/Screen.php:214
 msgid "Plugins"
 msgstr ""
 
-#: src/admin/Screen.php:258
+#: src/admin/Screen.php:284
 msgid "Plural"
 msgstr ""
 
@@ -294,74 +356,102 @@ msgstr ""
 msgid "Plural form %1$d: %2$s"
 msgstr ""
 
-#: src/admin/Screen.php:261
+#: src/admin/Screen.php:287
 msgid "Plural form %s"
 msgstr ""
 
-#: admin/page.php:232
+#: admin/places.php:77
+msgid "Previous"
+msgstr ""
+
+#: admin/page.php:252
 msgid "Puts your texts back as they were before the last upload or Remove all. Texts saved since then are lost."
 msgstr ""
 
-#: admin/page.php:270
+#: admin/page.php:290
 msgid "Rebuild lists"
 msgstr ""
 
-#: admin/page.php:257
+#: admin/page.php:277
 msgid "Rebuild the template"
 msgstr ""
 
-#: admin/page.php:284
+#: admin/page.php:71
+msgid "Regions"
+msgstr ""
+
+#: admin/page.php:304
 msgid "Remove all"
 msgstr ""
 
-#: admin/page.php:277
-#: admin/page.php:285
+#: admin/page.php:297
+#: admin/page.php:305
 msgid "Remove all my changes"
 msgstr ""
 
-#: admin/page.php:283
+#: admin/page.php:303
 msgid "Remove all my changes?"
 msgstr ""
 
-#: admin/page.php:153
+#: admin/page.php:173
 msgid "Remove mine"
 msgstr ""
 
-#: admin/page.php:221
+#: admin/page.php:241
 msgid "Replace all my changes"
 msgstr ""
 
-#: admin/page.php:332
+#: admin/places.php:67
+msgid "Reset to Wikidata"
+msgstr ""
+
+#: admin/page.php:352
 msgid "Reset to original"
 msgstr ""
 
-#: admin/page.php:331
+#: admin/page.php:351
+#: admin/places.php:65
 msgid "Save"
 msgstr ""
 
-#: admin/page.php:70
+#: src/admin/Places.php:76
+msgid "Saved %1$d names. Skipped %2$d unmatched places and %3$d invalid entries."
+msgstr ""
+
+#: admin/page.php:85
 msgid "Search"
 msgstr ""
 
-#: admin/page.php:67
-#: admin/page.php:69
+#: admin/places.php:35
+msgid "Search from the start of a stored or displayed name. Downloads include your edits across all countries and place types in this language."
+msgstr ""
+
+#: admin/page.php:27
+msgid "Search places"
+msgstr ""
+
+#: admin/page.php:27
 msgid "Search texts"
 msgstr ""
 
-#: src/admin/Screen.php:260
+#: src/admin/Screen.php:286
 msgid "Singular"
 msgstr ""
 
-#: admin/page.php:57
+#: admin/page.php:59
 msgid "Source"
 msgstr ""
 
-#: admin/page.php:97
-#: admin/page.php:157
+#: admin/page.php:117
+#: admin/page.php:177
 msgid "Status"
 msgstr ""
 
-#: admin/page.php:253
+#: admin/places.php:21
+msgid "Stored name"
+msgstr ""
+
+#: admin/page.php:273
 msgid "Template"
 msgstr ""
 
@@ -369,7 +459,7 @@ msgstr ""
 msgid "Text saved."
 msgstr ""
 
-#: admin/page.php:217
+#: admin/page.php:237
 msgid "Texts in the file replace the same texts. Your other changes stay."
 msgstr ""
 
@@ -407,15 +497,15 @@ msgstr ""
 msgid "The file must be UTF-8."
 msgstr ""
 
-#: admin/page.php:248
+#: admin/page.php:268
 msgid "The full translation has the shipped texts with your changes over them."
 msgstr ""
 
-#: admin/page.php:322
+#: admin/page.php:342
 msgid "The text you replaced is now"
 msgstr ""
 
-#: src/admin/Screen.php:208
+#: src/admin/Screen.php:215
 msgid "Theme"
 msgstr ""
 
@@ -432,11 +522,11 @@ msgstr ""
 msgid "This source has its own template."
 msgstr ""
 
-#: admin/page.php:88
+#: admin/page.php:108
 msgid "This source has no translation template. Make one from its files."
 msgstr ""
 
-#: admin/page.php:40
+#: admin/page.php:42
 #: src/admin/Screen.php:50
 #: src/admin/Screen.php:56
 msgid "Translator"
@@ -446,64 +536,81 @@ msgstr ""
 msgid "Translator needs Shopclass 7.0.6 or newer"
 msgstr ""
 
-#: admin/page.php:231
+#: admin/page.php:251
 msgid "Undo last upload"
 msgstr ""
 
-#: admin/page.php:225
+#: src/admin/Places.php:92
+msgid "Unknown place action."
+msgstr ""
+
+#: admin/page.php:245
+#: admin/places.php:32
 msgid "Upload"
 msgstr ""
 
-#: admin/page.php:193
-#: admin/page.php:210
+#: admin/page.php:213
+#: admin/page.php:230
 msgid "Upload a .po file"
 msgstr ""
 
-#: admin/page.php:155
+#: admin/places.php:67
+msgid "Use stored name"
+msgstr ""
+
+#: admin/page.php:175
 msgid "Use the new original"
 msgstr ""
 
-#: admin/page.php:154
+#: admin/page.php:174
 msgid "Use the original"
 msgstr ""
 
-#: admin/page.php:213
+#: admin/page.php:233
 msgid "What to do with your changes"
 msgstr ""
 
-#: admin/page.php:113
-#: admin/page.php:245
+#: admin/places.php:22
+msgid "Wikidata name"
+msgstr ""
+
+#: admin/page.php:133
+#: admin/page.php:265
 #: src/admin/Actions.php:234
 msgid "You have not changed any texts here yet."
 msgstr ""
 
-#: admin/page.php:146
+#: admin/page.php:166
 msgid "You replaced %1$s. It is now %2$s."
 msgstr ""
 
-#: admin/page.php:96
-#: admin/page.php:142
-#: src/admin/Screen.php:259
+#: admin/places.php:23
+msgid "Your name"
+msgstr ""
+
+#: admin/page.php:116
+#: admin/page.php:162
+#: src/admin/Screen.php:285
 msgid "Your text"
 msgstr ""
 
 #: src/TextCheck.php:43
-#: src/admin/Screen.php:254
+#: src/admin/Screen.php:280
 msgid "Your text cannot contain scripts or event handlers"
 msgstr ""
 
 #: src/TextCheck.php:34
-#: src/admin/Screen.php:252
+#: src/admin/Screen.php:278
 msgid "Your text has a placeholder the original does not have: %s"
 msgstr ""
 
 #: src/TextCheck.php:30
-#: src/admin/Screen.php:251
+#: src/admin/Screen.php:277
 msgid "Your text must keep %s"
 msgstr ""
 
 #: src/TextCheck.php:40
-#: src/admin/Screen.php:253
+#: src/admin/Screen.php:279
 msgid "Your text must keep the same HTML tags as the original"
 msgstr ""
 
@@ -511,11 +618,11 @@ msgstr ""
 msgid "Your texts are back as they were."
 msgstr ""
 
-#: admin/page.php:111
+#: admin/page.php:131
 msgid "Your texts match the current originals."
 msgstr ""
 
-#: src/admin/Screen.php:331
+#: src/admin/Screen.php:363
 msgid "just now"
 msgstr ""
 
@@ -531,13 +638,13 @@ msgid_plural "%1$d texts are not in this source: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/Screen.php:341
+#: src/admin/Screen.php:373
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/admin/Screen.php:336
+#: src/admin/Screen.php:368
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
 msgstr[0] ""
